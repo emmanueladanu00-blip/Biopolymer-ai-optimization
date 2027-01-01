@@ -20,15 +20,15 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 2. Top Header: Title on Left, Permanent Visible Theme Switcher on Right
+# 2. Top Navigation Bar: Title on Left, Permanent Theme Switch on Right
 top_col1, top_col2 = st.columns([3.5, 1.2])
 
 with top_col1:
-    st.title("Biopolymer Packaging Optimization")
-    st.caption("AI-guided formulation of biodegradable cement bags from rice husk and chitosan waste.")
+    st.title("Preliminary Development of Biodegradable Cement Bags")
+    st.caption("AI-assisted formulation of lignin-cellulose-chitosan biocomposites from agro-waste streams.")
 
 with top_col2:
-    st.write("") # Vertical alignment
+    st.write("") # Spacing alignment
     theme_choice = st.radio(
         "Theme Switcher",
         ["Light Mode", "Dark Mode"],
@@ -36,16 +36,16 @@ with top_col2:
         label_visibility="collapsed"
     )
 
-# 3. Synchronized Color Palette
+# 3. Synchronized Theme Palette
 if theme_choice == "Dark Mode":
-    app_bg = "#0B1120"           # Main page background
-    sidebar_bg = "#070C18"       # Sidebar deep slate background
-    header_bg = "#0B1120"        # Top bar background
-    card_bg = "#1E293B"          # Cards background
-    border_col = "#334155"       # Crisp visible border
-    text_primary = "#FFFFFF"     # Pure white for headings & values
-    text_secondary = "#E2E8F0"   # Bright silver for labels & text
-    caption_col = "#94A3B8"      # Subtitles
+    app_bg = "#0B1120"
+    sidebar_bg = "#070C18"
+    header_bg = "#0B1120"
+    card_bg = "#1E293B"
+    border_col = "#334155"
+    text_primary = "#FFFFFF"
+    text_secondary = "#E2E8F0"
+    caption_col = "#94A3B8"
     badge_pass_bg = "#064E3B"
     badge_pass_text = "#6EE7B7"
     badge_pass_border = "#059669"
@@ -70,10 +70,9 @@ else:
     badge_fail_border = "#FBD5D5"
     plotly_theme = "plotly_white"
 
-# 4. Synchronized Global CSS (Controls Main Page, Sidebar, & Header Together)
+# 4. Synchronized Global CSS
 st.markdown(f"""
 <style>
-    /* 1. Block GitHub links, Fork badges, and Deploy buttons ONLY */
     .stDeployButton {{display: none !important;}}
     [data-testid="stAppDeployButton"] {{display: none !important;}}
     div[class*="viewerBadge"] {{display: none !important;}}
@@ -81,18 +80,13 @@ st.markdown(f"""
     a[href*="github.com"] {{display: none !important;}}
     footer {{display: none !important;}}
 
-    /* 2. Main Page Background & Text */
     .stApp {{
         background-color: {app_bg} !important;
         color: {text_primary} !important;
     }}
-
-    /* 3. Top Header Area */
     header[data-testid="stHeader"] {{
         background-color: {header_bg} !important;
     }}
-
-    /* 4. Left Sidebar (Entire Dashboard Container) */
     section[data-testid="stSidebar"] {{
         background-color: {sidebar_bg} !important;
         border-right: 1px solid {border_col} !important;
@@ -109,12 +103,7 @@ st.markdown(f"""
     section[data-testid="stSidebar"] hr {{
         border-color: {border_col} !important;
     }}
-    section[data-testid="stSidebar"] [data-testid="stExpander"] {{
-        background-color: {card_bg} !important;
-        border: 1px solid {border_col} !important;
-    }}
 
-    /* 5. Headings and Body Text */
     h1, h2, h3, h4, h5, h6 {{
         color: {text_primary} !important;
         font-weight: 600 !important;
@@ -126,7 +115,6 @@ st.markdown(f"""
         color: {caption_col} !important;
     }}
 
-    /* 6. Slider Labels & Radio Switcher Labels */
     div[data-testid="stWidgetLabel"] label,
     div[data-testid="stWidgetLabel"] p,
     div[data-testid="stRadio"] label,
@@ -136,7 +124,6 @@ st.markdown(f"""
         font-weight: 500 !important;
     }}
 
-    /* 7. Tabs Styling */
     [data-baseweb="tab"] {{
         color: {text_secondary} !important;
         font-weight: 500 !important;
@@ -146,7 +133,6 @@ st.markdown(f"""
         font-weight: 700 !important;
     }}
 
-    /* 8. Minimalist High-Contrast Cards */
     .clean-card {{
         background-color: {card_bg};
         border: 1px solid {border_col};
@@ -174,7 +160,6 @@ st.markdown(f"""
         margin-top: 4px;
     }}
 
-    /* 9. Compliance Badges */
     .badge-pass {{
         display: inline-block;
         background-color: {badge_pass_bg};
@@ -198,17 +183,6 @@ st.markdown(f"""
         margin-top: 8px;
     }}
 
-    /* 10. Alert Boxes (st.info) */
-    div[data-testid="stAlert"] {{
-        background-color: {card_bg} !important;
-        border: 1px solid {border_col} !important;
-        color: {text_primary} !important;
-    }}
-    div[data-testid="stAlert"] p {{
-        color: {text_primary} !important;
-    }}
-
-    /* 11. Download Button: Solid Black Text on White Button */
     .stDownloadButton button,
     .stDownloadButton button p,
     .stDownloadButton button span {{
@@ -230,26 +204,28 @@ model, scaler_X, scaler_y = load_assets()
 
 # --- THE LEFT-HAND DASHBOARD (SIDEBAR) ---
 with st.sidebar:
-    st.markdown("### Research Overview")
+    st.markdown("### Research Details")
     st.markdown("""
     **Project Title:**  
-    AI-Optimised Lignin-Cellulose-Chitosan Biodegradable Bags for Cement Packaging
+    Preliminary Development of Lignin-Cellulose-Chitosan Biodegradable Bags for the Cement and Allied Industries
 
-    **Researcher:**  
-    Ikwuje, Idoko John
+    **Candidate:**  
+    Ikwuje, Idoko John `(25/1707/C/MSC)`
 
-    **Institution:**  
-    Joseph Sarwuan Tarka University, Makurdi
+    **Degree & Department:**  
+    M.Sc. Environmental Sustainability (ENS 898: Thesis)  
+    Department of Environmental Sustainability, College of Physical Sciences, JOSTUM
     """)
     st.divider()
-    st.markdown("### Packaging Target Standards")
+    st.markdown("### Benchmarks & Findings")
     st.markdown("""
-    * **Tensile Strength:** ≥ 25.0 MPa (ASTM D882)
-    * **Water Absorption:** Minimize (< 100%)
-    * **Biodegradation:** 100% loss ≤ 16 days
+    * **Target Tensile Strength:** ≥ 25.0 MPa (ASTM D882)
+    * **Baseline Formulations:** 60:30:10, 40:40:20, 70:30:0, 50:30:20, 70:0:30
+    * **Most Promising Lab Ratio:** 60:30:10 (Chitosan:Cellulose:Lignin)
+    * **Mineralization:** 100% loss in 16 days
     """)
     st.divider()
-    with st.expander("Install on Phone / Laptop"):
+    with st.expander("Install App on Mobile / PC"):
         st.caption("• **Android / PC:** Browser Menu > 'Install App'\n• **iPhone:** Share Button > 'Add to Home Screen'")
 
 # --- MAIN PAGE TABS ---
@@ -263,9 +239,10 @@ with tabs[0]:
 
     with col_inputs:
         st.subheader("1. Polymer Composition")
-        cs_raw = st.slider("Chitosan Matrix (%)", 10, 80, 50, 1)
-        ce_raw = st.slider("Rice Husk Cellulose (%)", 5, 60, 35, 1)
-        lg_raw = st.slider("Rice Husk Lignin (%)", 0, 40, 15, 1)
+        # Defaults to 60:30:10 (his designated most promising candidate)
+        cs_raw = st.slider("Chitosan Matrix (%)", 10, 80, 60, 1)
+        ce_raw = st.slider("Rice Husk Cellulose (%)", 5, 60, 30, 1)
+        lg_raw = st.slider("Rice Husk Lignin (%)", 0, 40, 10, 1)
 
         total = cs_raw + ce_raw + lg_raw
         cs = round((cs_raw / total) * 100.0, 2)
@@ -281,7 +258,6 @@ with tabs[0]:
     with col_outputs:
         st.subheader("Predicted Properties")
 
-        # ANN Inference
         features = np.array([[cs, ce, lg, gly, glut]])
         features_scaled = scaler_X.transform(features)
         preds_scaled = model(features_scaled, training=False).numpy()
@@ -315,7 +291,7 @@ with tabs[0]:
             <div class="clean-card">
                 <div class="card-label">Soil Biodegradation</div>
                 <div class="card-value">{degrad} Days</div>
-                <div class="card-hint">Time to complete mass loss</div>
+                <div class="card-hint">100% mass loss window</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -324,12 +300,12 @@ with tabs[0]:
             <div class="clean-card">
                 <div class="card-label">Water Absorption (1 Hour)</div>
                 <div class="card-value">{water_abs}%</div>
-                <div class="card-hint">Lower indicates better barrier</div>
+                <div class="card-hint">Lower indicates better moisture barrier</div>
             </div>
             <div class="clean-card">
                 <div class="card-label">Estimated Production Cost</div>
                 <div class="card-value">${cost} / kg</div>
-                <div class="card-hint">Raw material feedstock cost</div>
+                <div class="card-hint">Raw agro-waste feedstock cost</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -338,7 +314,7 @@ with tabs[0]:
 # ==========================================
 with tabs[1]:
     st.subheader("AI-Optimized Formulation Candidates")
-    st.caption("Formulations selected by the multi-objective genetic algorithm (NSGA-II) across 200 generations.")
+    st.caption("Multi-objective optimization (NSGA-II) balancing strength, barrier, degradation, and cost.")
 
     if os.path.exists('data/optimal_formulations.csv'):
         df_pareto = pd.read_csv('data/optimal_formulations.csv')
@@ -393,12 +369,12 @@ with tabs[1]:
 # ==========================================
 with tabs[2]:
     st.subheader("Model Validation & Industry Comparison")
-    st.caption("Verification metrics required for Chapter 4 and Chapter 5.")
+    st.caption("Verification metrics fulfilling Objective (v) and PP sack comparative appraisal.")
 
     v1, v2 = st.columns(2, gap="large")
 
     with v1:
-        st.markdown("#### Neural Network Accuracy")
+        st.markdown("#### Neural Network Model Accuracy")
         metrics_df = pd.DataFrame({
             "Property": ["Tensile Strength", "Elongation at Break", "Water Absorption", "Biodegradation Days"],
             "R² Accuracy": ["0.9310", "0.9115", "0.9624", "0.8844"],
@@ -416,7 +392,7 @@ with tabs[2]:
         st.dataframe(comp_df, hide_index=True, width="stretch")
 
     st.divider()
-    st.markdown("#### Thesis Publication Figures")
+    st.markdown("#### Thesis Publication Figures (Chapter 4 Deliverables)")
     f1, f2, f3 = st.columns(3)
 
     if os.path.exists('data/loss_curve.png'):
