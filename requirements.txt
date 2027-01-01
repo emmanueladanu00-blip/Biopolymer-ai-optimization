@@ -1,9 +1,7 @@
-tensorflow
+tensorflow>=2.15.0,<2.17.0
+numpy>=1.23.5,<2.0.0
 streamlit
-deap
 pandas
-numpy
 scikit-learn
-matplotlib
 plotly
 joblib
