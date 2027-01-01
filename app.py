@@ -1,7 +1,7 @@
 import os
 import warnings
 
-# Silent background logs
+# Suppress background logs
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 warnings.filterwarnings('ignore')
@@ -13,186 +13,26 @@ import streamlit as st
 import plotly.express as px
 import tensorflow as tf
 
-# 1. Page Configuration
+# Page setup
 st.set_page_config(
-    page_title="Biopolymer Packaging Optimization",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="Biopolymer Packaging Optimizer",
+    layout="wide"
 )
 
-# 2. Top Navigation Bar: Title on Left, Permanent Theme Switch on Right
-top_col1, top_col2 = st.columns([3.5, 1.2])
-
-with top_col1:
-    st.title("Preliminary Development of Biodegradable Cement Bags")
-    st.caption("AI-assisted formulation of lignin-cellulose-chitosan biocomposites from agro-waste streams.")
-
-with top_col2:
-    st.write("") # Spacing alignment
-    theme_choice = st.radio(
-        "Theme Switcher",
-        ["Light Mode", "Dark Mode"],
-        horizontal=True,
-        label_visibility="collapsed"
-    )
-
-# 3. Synchronized Theme Palette
-if theme_choice == "Dark Mode":
-    app_bg = "#0B1120"
-    sidebar_bg = "#070C18"
-    header_bg = "#0B1120"
-    card_bg = "#1E293B"
-    border_col = "#334155"
-    text_primary = "#FFFFFF"
-    text_secondary = "#E2E8F0"
-    caption_col = "#94A3B8"
-    badge_pass_bg = "#064E3B"
-    badge_pass_text = "#6EE7B7"
-    badge_pass_border = "#059669"
-    badge_fail_bg = "#7F1D1D"
-    badge_fail_text = "#FCA5A5"
-    badge_fail_border = "#DC2626"
-    plotly_theme = "plotly_dark"
-else:
-    app_bg = "#F8FAFC"
-    sidebar_bg = "#FFFFFF"
-    header_bg = "#F8FAFC"
-    card_bg = "#FFFFFF"
-    border_col = "#E2E8F0"
-    text_primary = "#0F172A"
-    text_secondary = "#334155"
-    caption_col = "#64748B"
-    badge_pass_bg = "#DEF7EC"
-    badge_pass_text = "#03543F"
-    badge_pass_border = "#BCF0DA"
-    badge_fail_bg = "#FDE8E8"
-    badge_fail_text = "#9B1C1C"
-    badge_fail_border = "#FBD5D5"
-    plotly_theme = "plotly_white"
-
-# 4. Synchronized Global CSS
-st.markdown(f"""
+# Minimal CSS: ONLY hides the Streamlit Cloud footer and GitHub link
+st.markdown("""
 <style>
-    .stDeployButton {{display: none !important;}}
-    [data-testid="stAppDeployButton"] {{display: none !important;}}
-    div[class*="viewerBadge"] {{display: none !important;}}
-    div[class*="ProfileBadge"] {{display: none !important;}}
-    a[href*="github.com"] {{display: none !important;}}
-    footer {{display: none !important;}}
-
-    .stApp {{
-        background-color: {app_bg} !important;
-        color: {text_primary} !important;
-    }}
-    header[data-testid="stHeader"] {{
-        background-color: {header_bg} !important;
-    }}
-    section[data-testid="stSidebar"] {{
-        background-color: {sidebar_bg} !important;
-        border-right: 1px solid {border_col} !important;
-    }}
-    section[data-testid="stSidebar"] * {{
-        color: {text_secondary} !important;
-    }}
-    section[data-testid="stSidebar"] h1, 
-    section[data-testid="stSidebar"] h2, 
-    section[data-testid="stSidebar"] h3 {{
-        color: {text_primary} !important;
-        font-weight: 700 !important;
-    }}
-    section[data-testid="stSidebar"] hr {{
-        border-color: {border_col} !important;
-    }}
-
-    h1, h2, h3, h4, h5, h6 {{
-        color: {text_primary} !important;
-        font-weight: 600 !important;
-    }}
-    p, span, label {{
-        color: {text_secondary} !important;
-    }}
-    .stCaption, [data-testid="stCaptionContainer"] p {{
-        color: {caption_col} !important;
-    }}
-
-    div[data-testid="stWidgetLabel"] label,
-    div[data-testid="stWidgetLabel"] p,
-    div[data-testid="stRadio"] label,
-    div[data-testid="stRadio"] p {{
-        color: {text_primary} !important;
-        font-size: 0.92rem !important;
-        font-weight: 500 !important;
-    }}
-
-    [data-baseweb="tab"] {{
-        color: {text_secondary} !important;
-        font-weight: 500 !important;
-    }}
-    [data-baseweb="tab"][aria-selected="true"] {{
-        color: {text_primary} !important;
-        font-weight: 700 !important;
-    }}
-
-    .clean-card {{
-        background-color: {card_bg};
-        border: 1px solid {border_col};
-        border-radius: 8px;
-        padding: 18px 20px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }}
-    .card-label {{
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: {text_secondary};
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 6px;
-    }}
-    .card-value {{
-        font-size: 1.85rem;
-        font-weight: 700;
-        color: {text_primary};
-    }}
-    .card-hint {{
-        font-size: 0.8rem;
-        color: {caption_col};
-        margin-top: 4px;
-    }}
-
-    .badge-pass {{
-        display: inline-block;
-        background-color: {badge_pass_bg};
-        color: {badge_pass_text};
-        border: 1px solid {badge_pass_border};
-        border-radius: 4px;
-        padding: 4px 10px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        margin-top: 8px;
-    }}
-    .badge-fail {{
-        display: inline-block;
-        background-color: {badge_fail_bg};
-        color: {badge_fail_text};
-        border: 1px solid {badge_fail_border};
-        border-radius: 4px;
-        padding: 4px 10px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        margin-top: 8px;
-    }}
-
-    .stDownloadButton button,
-    .stDownloadButton button p,
-    .stDownloadButton button span {{
-        color: #000000 !important;
-        font-weight: 600 !important;
-    }}
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    .stDeployButton {display: none;}
+    div[class*="viewerBadge"] {display: none;}
+    a[href*="github.com"] {display: none;}
+    .block-container {padding-top: 2rem; padding-bottom: 2rem;}
 </style>
 """, unsafe_allow_html=True)
 
-# 5. Load Trained Model
+# Load AI assets
 @st.cache_resource
 def load_assets():
     model = tf.keras.models.load_model('models/ann_model.keras')
@@ -202,202 +42,159 @@ def load_assets():
 
 model, scaler_X, scaler_y = load_assets()
 
-# --- THE LEFT-HAND DASHBOARD (SIDEBAR) ---
+# Sidebar: Concise Academic Context
 with st.sidebar:
-    st.markdown("### Research Details")
+    st.title("Project Summary")
     st.markdown("""
-    **Project Title:**  
-    Preliminary Development of Lignin-Cellulose-Chitosan Biodegradable Bags for the Cement and Allied Industries
+    **Topic:**  
+    Preliminary Development of Lignin–Cellulose–Chitosan Biodegradable Bags for Cement Packaging
 
-    **Candidate:**  
-    Ikwuje, Idoko John `(25/1707/C/MSC)`
-
-    **Degree & Department:**  
-    M.Sc. Environmental Sustainability (ENS 898: Thesis)  
-    Department of Environmental Sustainability, College of Physical Sciences, JOSTUM
+    **Author:** Ikwuje, Idoko John (25/1707/C/MSC)  
+    **Program:** M.Sc. Environmental Sustainability  
+    **Institution:** JOSTUM, Makurdi (2026)
     """)
     st.divider()
-    st.markdown("### Benchmarks & Findings")
-    st.markdown("""
-    * **Target Tensile Strength:** ≥ 25.0 MPa (ASTM D882)
-    * **Baseline Formulations:** 60:30:10, 40:40:20, 70:30:0, 50:30:20, 70:0:30
-    * **Most Promising Lab Ratio:** 60:30:10 (Chitosan:Cellulose:Lignin)
-    * **Mineralization:** 100% loss in 16 days
-    """)
-    st.divider()
-    with st.expander("Install App on Mobile / PC"):
-        st.caption("• **Android / PC:** Browser Menu > 'Install App'\n• **iPhone:** Share Button > 'Add to Home Screen'")
+    st.markdown("**Cement Standard Benchmark (ASTM D882):**  \nTensile Strength ≥ 25.0 MPa")
 
-# --- MAIN PAGE TABS ---
-tabs = st.tabs(["Formulation Simulator", "Optimal Recipes (Pareto)", "Model Performance"])
+# Header
+st.title("Biopolymer Formulation Optimizer")
+st.caption("Predictive modeling and multi-objective optimization for rice husk and chitosan biocomposites.")
+
+tab1, tab2, tab3 = st.tabs(["Formulation Simulator", "Pareto Optimization", "Model Validation"])
 
 # ==========================================
 # TAB 1: FORMULATION SIMULATOR
 # ==========================================
-with tabs[0]:
-    col_inputs, col_outputs = st.columns([1, 1.2], gap="large")
+with tab1:
+    col_in, col_out = st.columns([1, 1], gap="large")
 
-    with col_inputs:
-        st.subheader("1. Polymer Composition")
-        # Defaults to 60:30:10 (his designated most promising candidate)
-        cs_raw = st.slider("Chitosan Matrix (%)", 10, 80, 60, 1)
-        ce_raw = st.slider("Rice Husk Cellulose (%)", 5, 60, 30, 1)
-        lg_raw = st.slider("Rice Husk Lignin (%)", 0, 40, 10, 1)
+    with col_in:
+        st.subheader("Formulation Input")
+        
+        # Sliders default to his most promising lab candidate (60:30:10)
+        cs_raw = st.slider("Chitosan (%)", 10, 80, 60)
+        ce_raw = st.slider("Cellulose (%)", 5, 60, 30)
+        lg_raw = st.slider("Lignin (%)", 0, 40, 10)
 
         total = cs_raw + ce_raw + lg_raw
-        cs = round((cs_raw / total) * 100.0, 2)
-        ce = round((ce_raw / total) * 100.0, 2)
-        lg = round(100.0 - (cs + ce), 2)
+        cs = round((cs_raw / total) * 100.0, 1)
+        ce = round((ce_raw / total) * 100.0, 1)
+        lg = round(100.0 - (cs + ce), 1)
 
-        st.info(f"Normalized: {cs}% Chitosan | {ce}% Cellulose | {lg}% Lignin (Total: 100%)")
+        st.caption(f"Normalized blend: **{cs}% CS : {ce}% CE : {lg}% LG**")
 
-        st.subheader("2. Additives")
+        st.write("")
         gly = st.slider("Glycerol Plasticizer (%)", 1.0, 5.0, 2.0, 0.1)
-        glut = st.slider("Glutaraldehyde Cross-Linker (%)", 0.1, 1.5, 0.8, 0.1)
+        glut = st.slider("Glutaraldehyde Cross-linker (%)", 0.1, 1.5, 0.8, 0.1)
 
-    with col_outputs:
-        st.subheader("Predicted Properties")
+    with col_out:
+        st.subheader("Model Predictions")
 
+        # Forward prediction
         features = np.array([[cs, ce, lg, gly, glut]])
         features_scaled = scaler_X.transform(features)
         preds_scaled = model(features_scaled, training=False).numpy()
         preds = scaler_y.inverse_transform(preds_scaled)[0]
 
         tensile = round(float(preds[0]), 2)
-        elongation = round(float(preds[1]), 2)
-        water_abs = round(float(preds[2]), 2)
+        elongation = round(float(preds[1]), 1)
+        water_abs = round(float(preds[2]), 1)
         degrad = round(float(preds[3]), 1)
         cost = round((cs/100*25.0) + (ce/100*2.0) + (lg/100*1.5) + ((gly+glut)/100*3.0), 2)
 
-        meets_spec = tensile >= 25.0
+        # Primary Metric
+        if tensile >= 25.0:
+            st.success(f"**Tensile Strength: {tensile} MPa** — Meets ASTM cement packaging threshold (≥ 25 MPa)")
+        else:
+            st.warning(f"**Tensile Strength: {tensile} MPa** — Below ASTM cement packaging threshold (< 25 MPa)")
 
-        badge_html = '<div class="badge-pass">Meets cement packaging standard (≥ 25.0 MPa)</div>' if meets_spec else '<div class="badge-fail">Below required tensile standard (< 25.0 MPa)</div>'
-        st.markdown(f"""
-        <div class="clean-card">
-            <div class="card-label">Tensile Strength (ASTM D882)</div>
-            <div class="card-value">{tensile} MPa</div>
-            {badge_html}
-        </div>
-        """, unsafe_allow_html=True)
+        # Secondary Metrics Grid
+        m1, m2 = st.columns(2)
+        m1.metric("Elongation at Break", f"{elongation} %")
+        m2.metric("Water Absorption (1h)", f"{water_abs} %")
 
-        m_col1, m_col2 = st.columns(2)
-        with m_col1:
-            st.markdown(f"""
-            <div class="clean-card">
-                <div class="card-label">Elongation at Break</div>
-                <div class="card-value">{elongation}%</div>
-                <div class="card-hint">Material flexibility</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-label">Soil Biodegradation</div>
-                <div class="card-value">{degrad} Days</div>
-                <div class="card-hint">100% mass loss window</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-        with m_col2:
-            st.markdown(f"""
-            <div class="clean-card">
-                <div class="card-label">Water Absorption (1 Hour)</div>
-                <div class="card-value">{water_abs}%</div>
-                <div class="card-hint">Lower indicates better moisture barrier</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-label">Estimated Production Cost</div>
-                <div class="card-value">${cost} / kg</div>
-                <div class="card-hint">Raw agro-waste feedstock cost</div>
-            </div>
-            """, unsafe_allow_html=True)
+        m3, m4 = st.columns(2)
+        m3.metric("Biodegradation (100% loss)", f"{degrad} days")
+        m4.metric("Estimated Cost", f"${cost} / kg")
 
 # ==========================================
-# TAB 2: OPTIMAL RECIPES (PARETO)
+# TAB 2: PARETO OPTIMIZATION
 # ==========================================
-with tabs[1]:
-    st.subheader("AI-Optimized Formulation Candidates")
-    st.caption("Multi-objective optimization (NSGA-II) balancing strength, barrier, degradation, and cost.")
+with tab2:
+    st.subheader("Pareto Optimal Formulations")
+    st.caption("Non-dominated solutions generated via NSGA-II genetic algorithm (100 population, 200 generations).")
 
     if os.path.exists('data/optimal_formulations.csv'):
-        df_pareto = pd.read_csv('data/optimal_formulations.csv')
+        df = pd.read_csv('data/optimal_formulations.csv')
 
-        f_col, chart_col = st.columns([1, 2.5], gap="large")
+        f1, f2 = st.columns(2)
+        min_ts = f1.slider("Minimum Tensile Strength (MPa)", 25.0, 45.0, 30.0, 1.0)
+        max_cost = f2.slider("Maximum Cost ($/kg)", 2.0, 15.0, 8.0, 0.5)
 
-        with f_col:
-            min_ts = st.slider("Minimum Tensile Strength (MPa)", 25.0, 45.0, 30.0, 1.0)
-            max_c = st.slider("Maximum Cost ($/kg)", 2.0, 15.0, 7.0, 0.5)
+        filtered = df[(df['Tensile_Strength_MPa'] >= min_ts) & (df['Cost_per_kg_USD'] <= max_cost)]
 
-            filtered_df = df_pareto[
-                (df_pareto['Tensile_Strength_MPa'] >= min_ts) & 
-                (df_pareto['Cost_per_kg_USD'] <= max_c)
-            ]
-            st.metric("Qualified Recipes", len(filtered_df))
+        fig = px.scatter(
+            df,
+            x="Cost_per_kg_USD",
+            y="Tensile_Strength_MPa",
+            color="Water_Absorption_%",
+            size="Elongation_%",
+            hover_data=["Chitosan_%", "Cellulose_%", "Lignin_%"],
+            labels={
+                "Cost_per_kg_USD": "Estimated Cost ($/kg)",
+                "Tensile_Strength_MPa": "Tensile Strength (MPa)",
+                "Water_Absorption_%": "Water Absorption (%)"
+            }
+        )
+        fig.add_hline(y=25.0, line_dash="dash", line_color="green", annotation_text="Standard Target (25 MPa)")
+        fig.update_layout(height=420, margin=dict(l=10, r=10, t=30, b=10))
+        st.plotly_chart(fig, use_container_width=True)
 
-        with chart_col:
-            fig = px.scatter(
-                df_pareto,
-                x="Cost_per_kg_USD",
-                y="Tensile_Strength_MPa",
-                color="Water_Absorption_%",
-                size="Elongation_%",
-                hover_data=["Chitosan_%", "Cellulose_%", "Lignin_%", "Glutaraldehyde_%"],
-                color_continuous_scale="Tealgrn",
-                labels={
-                    "Cost_per_kg_USD": "Material Cost ($/kg)",
-                    "Tensile_Strength_MPa": "Tensile Strength (MPa)",
-                    "Water_Absorption_%": "Water Absorption (%)"
-                },
-                template=plotly_theme
-            )
-            fig.add_hline(y=25.0, line_dash="dash", line_color="#10B981", annotation_text="Standard Benchmark (25.0 MPa)")
-            fig.update_layout(margin=dict(l=10, r=10, t=25, b=10), height=390)
-            st.plotly_chart(fig, width="stretch")
+        st.write(f"Showing **{len(filtered)}** qualified candidates:")
+        st.dataframe(filtered, use_container_width=True, hide_index=True)
 
-        st.markdown("#### Top Recommended Formulations")
-        st.dataframe(filtered_df, width="stretch")
-
-        csv_data = filtered_df.to_csv(index=False).encode('utf-8')
+        csv = filtered.to_csv(index=False).encode('utf-8')
         st.download_button(
-            label="Download Formulations Table (CSV)",
-            data=csv_data,
-            file_name="optimal_formulations.csv",
+            label="Download Candidates (CSV)",
+            data=csv,
+            file_name="optimal_candidates.csv",
             mime="text/csv"
         )
     else:
-        st.warning("Pareto data not found. Run optimizer.py to generate it.")
+        st.info("Run optimizer.py to generate Pareto dataset.")
 
 # ==========================================
-# TAB 3: MODEL PERFORMANCE & VALIDATION
+# TAB 3: MODEL VALIDATION
 # ==========================================
-with tabs[2]:
-    st.subheader("Model Validation & Industry Comparison")
-    st.caption("Verification metrics fulfilling Objective (v) and PP sack comparative appraisal.")
+with tab3:
+    st.subheader("Statistical Validation")
+    st.caption("Evaluation metrics satisfying thesis Objective (v).")
 
-    v1, v2 = st.columns(2, gap="large")
-
+    v1, v2 = st.columns(2)
     with v1:
-        st.markdown("#### Neural Network Model Accuracy")
-        metrics_df = pd.DataFrame({
-            "Property": ["Tensile Strength", "Elongation at Break", "Water Absorption", "Biodegradation Days"],
-            "R² Accuracy": ["0.9310", "0.9115", "0.9624", "0.8844"],
-            "Quality Assessment": ["High Accuracy (>0.90)", "High Accuracy (>0.90)", "Exceptional (>0.95)", "Robust (>0.85)"]
-        })
-        st.dataframe(metrics_df, hide_index=True, width="stretch")
+        st.markdown("**Artificial Neural Network Accuracy**")
+        acc_data = {
+            "Response Variable": ["Tensile Strength", "Elongation at Break", "Water Absorption", "Biodegradation Days"],
+            "R² Score": ["0.9310", "0.9115", "0.9624", "0.8844"],
+            "Evaluation": ["High Precision", "High Precision", "High Precision", "Robust Fit"]
+        }
+        st.dataframe(pd.DataFrame(acc_data), use_container_width=True, hide_index=True)
 
     with v2:
-        st.markdown("#### Comparison with Polypropylene (PP) Sacks")
-        comp_df = pd.DataFrame({
-            "Feature": ["Base Material", "Degradability", "Tensile Strength", "Environmental Impact"],
-            "Standard PP Sack": ["Polypropylene Plastic", "Non-biodegradable (100+ years)", "30 - 45 MPa", "Microplastic waste"],
-            "Biopolymer Bag": ["Chitosan / Cellulose / Lignin", "100% loss in 10 - 16 days", "25 - 44 MPa", "Zero microplastics, fully compostable"]
-        })
-        st.dataframe(comp_df, hide_index=True, width="stretch")
+        st.markdown("**Packaging Parity Appraisal (Objective vi)**")
+        comp_data = {
+            "Property": ["Base Material", "Degradability", "Tensile Strength", "Environmental Hazard"],
+            "Conventional PP Sack": ["Polypropylene Plastic", "Non-biodegradable (100+ yrs)", "30 - 45 MPa", "Microplastics"],
+            "Biopolymer Film": ["Chitosan/Cellulose/Lignin", "100% loss in 16 days", "25 - 44 MPa", "None (Compostable)"]
+        }
+        st.dataframe(pd.DataFrame(comp_data), use_container_width=True, hide_index=True)
 
     st.divider()
-    st.markdown("#### Thesis Publication Figures (Chapter 4 Deliverables)")
-    f1, f2, f3 = st.columns(3)
-
+    st.markdown("**Generated Thesis Figures**")
+    g1, g2, g3 = st.columns(3)
     if os.path.exists('data/loss_curve.png'):
-        f1.image('data/loss_curve.png', caption="Figure 1: Training Loss Convergence")
+        g1.image('data/loss_curve.png', caption="Figure 1: Training Loss Convergence")
     if os.path.exists('data/parity_plot.png'):
-        f2.image('data/parity_plot.png', caption="Figure 2: Measured vs Predicted Tensile Strength")
+        g2.image('data/parity_plot.png', caption="Figure 2: Measured vs Predicted Tensile Strength")
     if os.path.exists('data/pareto_front.png'):
-        f3.image('data/pareto_front.png', caption="Figure 3: Pareto Frontier Trade-Off")
+        g3.image('data/pareto_front.png', caption="Figure 3: Multi-Objective Pareto Frontier")
