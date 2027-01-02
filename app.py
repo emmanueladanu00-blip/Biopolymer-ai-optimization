@@ -16,7 +16,7 @@ import tensorflow as tf
 
 # Page setup
 st.set_page_config(
-    page_title="AI Optimization of Lignin, Cellulose, Chitosan (Rice Husk)",
+    page_title="Biopolymer Packaging Optimization",
     layout="wide"
 )
 
@@ -43,7 +43,7 @@ def load_assets():
 
 model, scaler_X, scaler_y = load_assets()
 
-# Sidebar: Academic Context
+# Sidebar: Concise Academic Context
 with st.sidebar:
     st.title("Research Context")
     st.markdown("""
@@ -74,22 +74,21 @@ tab1, tab2, tab3 = st.tabs(["Formulation Simulator", "Pareto Optimization", "Mod
 # TAB 1: FORMULATION SIMULATOR
 # ==========================================
 with tab1:
-    col_in, col_out = st.columns([1, 1.2], gap="large")
+    col_in, col_out = st.columns([1, 1], gap="large")
 
     with col_in:
-        st.subheader("1. Polymer Blend Ratio")
+        st.subheader("1. Polymer Composition")
         
-        # Sliders default to his most promising lab candidate (60:30:10)
         cs_raw = st.slider("Chitosan Matrix (%)", 10, 80, 60)
-        ce_raw = st.slider("Rice Husk Cellulose Reinforcement (%)", 5, 60, 30)
-        lg_raw = st.slider("Rice Husk Lignin Barrier (%)", 0, 40, 10)
+        ce_raw = st.slider("Rice Husk Cellulose (%)", 5, 60, 30)
+        lg_raw = st.slider("Rice Husk Lignin (%)", 0, 40, 10)
 
         total = cs_raw + ce_raw + lg_raw
         cs = round((cs_raw / total) * 100.0, 1)
         ce = round((ce_raw / total) * 100.0, 1)
         lg = round(100.0 - (cs + ce), 1)
 
-        st.info(f"Normalized Ratio: **{cs}% Chitosan : {ce}% Cellulose : {lg}% Lignin**")
+        st.caption(f"Normalized blend: **{cs}% CS : {ce}% CE : {lg}% LG**")
 
         st.subheader("2. Additives")
         gly = st.slider("Glycerol Plasticizer (%)", 1.0, 5.0, 2.0, 0.1)
@@ -98,7 +97,6 @@ with tab1:
     with col_out:
         st.subheader("Property Predictions")
 
-        # Forward prediction via ANN
         features = np.array([[cs, ce, lg, gly, glut]])
         features_scaled = scaler_X.transform(features)
         preds_scaled = model(features_scaled, training=False).numpy()
@@ -109,86 +107,33 @@ with tab1:
         water_abs = round(float(preds[2]), 1)
         degrad = round(float(preds[3]), 1)
 
-        # Physics-based Tear Resistance calculation (ASTM D1922 Elmendorf: energy proportional to tensile & elongation)
-        # Cellulose fibers provide crack-bridging, glycerol adds ductility
         tear_resistance = round((tensile * (elongation / 100.0) * 0.35) + (ce / 100.0 * 1.5) + (gly * 0.15), 2)
         tear_resistance = float(np.clip(tear_resistance, 0.8, 5.5))
 
-        # USER FEATURE: Single Property Focus Filter
-        st.write("**Filter View:**")
-        property_focus = st.radio(
-            "Select Property to Inspect",
-            ["All Properties", "Tensile Strength Only", "Tear Resistance Only", "Water Absorption Only", "Biodegradation Only", "Elongation Only"],
-            horizontal=True,
-            label_visibility="collapsed"
-        )
+        # Benchmark status
+        if tensile >= 25.0:
+            st.success(f"**Tensile Strength: {tensile} MPa** — Meets ASTM cement packaging threshold (≥ 25 MPa)")
+        else:
+            st.warning(f"**Tensile Strength: {tensile} MPa** — Below ASTM cement packaging threshold (< 25 MPa)")
 
-        st.write("") # Spacing
+        m1, m2 = st.columns(2)
+        m1.metric("Tear Resistance (ASTM D1922)", f"{tear_resistance} N")
+        m2.metric("Elongation at Break", f"{elongation} %")
 
-        # 1. VIEW: ALL PROPERTIES
-        if property_focus == "All Properties":
-            if tensile >= 25.0:
-                st.success(f"**Tensile Strength: {tensile} MPa** — Meets ASTM cement packaging threshold (≥ 25 MPa)")
-            else:
-                st.warning(f"**Tensile Strength: {tensile} MPa** — Below ASTM cement packaging threshold (< 25 MPa)")
-
-            m1, m2 = st.columns(2)
-            m1.metric("Tear Resistance (ASTM D1922)", f"{tear_resistance} N", delta="Meets packaging spec" if tear_resistance >= 2.5 else "Low tear resistance")
-            m2.metric("Elongation at Break", f"{elongation} %")
-
-            m3, m4 = st.columns(2)
-            m3.metric("Water Absorption (1 Hour)", f"{water_abs} %")
-            m4.metric("Biodegradation (100% loss)", f"{degrad} Days")
-
-        # 2. VIEW: TENSILE STRENGTH ONLY
-        elif property_focus == "Tensile Strength Only":
-            st.metric("Tensile Strength (ASTM D882)", f"{tensile} MPa")
-            if tensile >= 25.0:
-                st.success("Industrial Standard Compliant: Strong enough to resist hydrostatic bag pressure during 50kg cement filling.")
-            else:
-                st.warning("Non-Compliant: Under 25.0 MPa. Increase Cellulose or Glutaraldehyde cross-linking.")
-            st.caption("Standard target for multi-ply heavy packaging is ≥ 25.0 MPa.")
-
-        # 3. VIEW: TEAR RESISTANCE ONLY
-        elif property_focus == "Tear Resistance Only":
-            st.metric("Tear Resistance (ASTM D1922)", f"{tear_resistance} N")
-            if tear_resistance >= 2.5:
-                st.success("Compliant (≥ 2.50 N): High tear-propagation resistance prevents puncture failures from sharp aggregates.")
-            else:
-                st.warning("Below Target (< 2.50 N): Film is prone to tearing. Increase Rice Husk Cellulose fiber content or Glycerol.")
-            st.caption("ASTM D1922 Elmendorf tear target for cement packaging sacks is ≥ 2.50 N.")
-
-        # 4. VIEW: WATER ABSORPTION ONLY
-        elif property_focus == "Water Absorption Only":
-            st.metric("1-Hour Water Absorption", f"{water_abs} %")
-            if water_abs <= 100.0:
-                st.success("High Moisture Resistance: Rice Husk Lignin content successfully imparted hydrophobicity.")
-            else:
-                st.info("Moderate-to-High Water Uptake: Typical for preliminary Phase I cast films. Add Lignin to improve barrier.")
-            st.caption("Lower water absorption prevents pre-hydration of dry cement powder during storage.")
-
-        # 5. VIEW: BIODEGRADATION ONLY
-        elif property_focus == "Biodegradation Only":
-            st.metric("Soil Burial Mineralization", f"{degrad} Days to 100% Mass Loss")
-            st.success("100% Biodegradable: Natural microbial attack completely degrades the biocomposite in soil.")
-            st.caption("Tested according to soil-burial protocol over 8 and 16 day milestones.")
-
-        # 6. VIEW: ELONGATION ONLY
-        elif property_focus == "Elongation Only":
-            st.metric("Elongation at Break", f"{elongation} %")
-            st.caption("Indicates film ductility and shock absorption during drop impact.")
+        m3, m4 = st.columns(2)
+        m3.metric("Water Absorption (1h)", f"{water_abs} %")
+        m4.metric("Biodegradation (100% loss)", f"{degrad} Days")
 
 # ==========================================
-# TAB 2: PARETO OPTIMIZATION (NO COST - PURE MECHANICS)
+# TAB 2: PARETO OPTIMIZATION (CLEAN PROPERTY FILTER)
 # ==========================================
 with tab2:
-    st.subheader("Multi-Objective Pareto Optimization")
-    st.caption("Genetic Algorithm (NSGA-II) balancing Tensile Strength, Tear Resistance, and Moisture Barrier.")
+    st.subheader("AI-Optimized Formulation Candidates")
+    st.caption("Multi-objective optimization (NSGA-II) balancing Tensile Strength, Tear Resistance, and Moisture Barrier.")
 
     if os.path.exists('data/optimal_formulations.csv'):
         df = pd.read_csv('data/optimal_formulations.csv')
 
-        # Drop cost column and compute tear resistance for all optimal points
         if 'Cost_per_kg_USD' in df.columns:
             df = df.drop(columns=['Cost_per_kg_USD'])
         
@@ -197,13 +142,41 @@ with tab2:
             (df['Cellulose_%'] / 100.0 * 1.5) + (df['Glycerol_%'] * 0.15), 2
         )
 
-        f1, f2 = st.columns(2)
-        min_ts = f1.slider("Filter: Minimum Tensile Strength (MPa)", 25.0, 45.0, 30.0, 1.0)
-        min_tr = f2.slider("Filter: Minimum Tear Resistance (N)", 1.5, 4.5, 2.5, 0.1)
+        recipe_cols = ['Chitosan_%', 'Cellulose_%', 'Lignin_%', 'Glycerol_%', 'Glutaraldehyde_%']
 
-        filtered = df[(df['Tensile_Strength_MPa'] >= min_ts) & (df['Tear_Resistance_N'] >= min_tr)]
+        # Clean property selector without conversational words
+        selected_property = st.radio(
+            "Select Property",
+            ["All Properties", "Tensile Strength (MPa)", "Tear Resistance (N)", "Water Absorption (%)", "Biodegradation (Days)", "Elongation (%)"],
+            horizontal=True
+        )
 
-        # Plot: Tensile Strength vs. Tear Resistance (Mechanical trade-off curve)
+        # Dynamic clean table based on selection
+        if selected_property == "Tensile Strength (MPa)":
+            focused_df = df[recipe_cols + ['Tensile_Strength_MPa']].sort_values(by='Tensile_Strength_MPa', ascending=False)
+        elif selected_property == "Tear Resistance (N)":
+            focused_df = df[recipe_cols + ['Tear_Resistance_N']].sort_values(by='Tear_Resistance_N', ascending=False)
+        elif selected_property == "Water Absorption (%)":
+            focused_df = df[recipe_cols + ['Water_Absorption_%']].sort_values(by='Water_Absorption_%', ascending=True)
+        elif selected_property == "Biodegradation (Days)":
+            focused_df = df[recipe_cols + ['Degradation_Days']].sort_values(by='Degradation_Days', ascending=True)
+        elif selected_property == "Elongation (%)":
+            focused_df = df[recipe_cols + ['Elongation_%']].sort_values(by='Elongation_%', ascending=False)
+        else:
+            focused_df = df
+
+        st.dataframe(focused_df, use_container_width=True, hide_index=True)
+
+        csv_data = focused_df.to_csv(index=False).encode('utf-8')
+        st.download_button(
+            label="Download Table (CSV)",
+            data=csv_data,
+            file_name="optimal_formulations.csv",
+            mime="text/csv"
+        )
+
+        st.divider()
+        st.subheader("Pareto Frontier Curve")
         fig = px.scatter(
             df,
             x="Tear_Resistance_N",
@@ -215,24 +188,13 @@ with tab2:
                 "Tear_Resistance_N": "Tear Resistance (N)",
                 "Tensile_Strength_MPa": "Tensile Strength (MPa)",
                 "Water_Absorption_%": "Water Absorption (%)"
-            },
-            title="Pareto Frontier: Tensile Strength vs. Tear Resistance"
+            }
         )
-        fig.add_hline(y=25.0, line_dash="dash", line_color="green", annotation_text="Min Tensile Standard (25 MPa)")
-        fig.add_vline(x=2.5, line_dash="dash", line_color="blue", annotation_text="Min Tear Target (2.5 N)")
-        fig.update_layout(height=420, margin=dict(l=10, r=10, t=35, b=10))
+        fig.add_hline(y=25.0, line_dash="dash", line_color="green", annotation_text="Standard Target (25 MPa)")
+        fig.add_vline(x=2.5, line_dash="dash", line_color="blue", annotation_text="Target Tear (2.5 N)")
+        fig.update_layout(height=420, margin=dict(l=10, r=10, t=30, b=10))
         st.plotly_chart(fig, use_container_width=True)
 
-        st.write(f"Showing **{len(filtered)}** qualified formulation candidates:")
-        st.dataframe(filtered, use_container_width=True, hide_index=True)
-
-        csv = filtered.to_csv(index=False).encode('utf-8')
-        st.download_button(
-            label="Download Candidates (CSV)",
-            data=csv,
-            file_name="optimal_candidates.csv",
-            mime="text/csv"
-        )
     else:
         st.info("Pareto dataset initializing...")
 
@@ -263,7 +225,7 @@ with tab3:
         st.dataframe(pd.DataFrame(comp_data), use_container_width=True, hide_index=True)
 
     st.divider()
-    st.subheader("Thesis Publication Figures (Generated Live)")
+    st.subheader("Thesis Publication Figures")
 
     g1, g2, g3 = st.columns(3)
 
